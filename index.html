@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Botanical Point-Lines Studio</title>
+<title>Für Besa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -43,17 +43,18 @@ h1{font:italic 400 clamp(28px,4vw,44px)/1.05 "Instrument Serif",Georgia,serif;ma
 <canvas id="cv" aria-label="3D-Blumen aus Punkten und Linien. Ziehen zum Drehen."></canvas>
 <header>
   <div>
-    <h1>Botanical Point-Lines</h1>
-    <div class="sub">Ziehen zum Drehen · Pinch oder Mausrad zum Zoomen</div>
+    <h1>Für Besa</h1>
+    <div class="sub">Von Charlie · Ziehen zum Drehen, Pinch zum Zoomen</div>
   </div>
   <div class="ctl">
+    <button class="btn" id="letter">Brief</button>
     <button class="btn" id="spin" aria-pressed="true">Drehung: an</button>
     <button class="btn" id="regrow">Neu wachsen</button>
     <label class="dens">Dichte <input id="dens" type="range" min="0.3" max="1.6" step="0.1"></label>
     <div class="count" id="count">Blumen wachsen …</div>
   </div>
 </header>
-<div class="now" id="now"><b>Gemischter Strauss</b> · Point-Lines</div>
+<div class="now" id="now"><b>Herz</b> · für Besa</div>
 
 <style>
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));max-width:calc(100% - 24px);display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px;border-radius:999px;background:rgba(10,9,13,.6);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);scrollbar-width:none}
@@ -64,11 +65,30 @@ nav button[aria-current=true]{color:#111;background:#f3eee8;font-weight:600}
 </style>
 <nav id="tabs" aria-label="Blumen"></nav>
 
+<style>
+#card{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:rgba(5,5,7,.5);transition:opacity .9s;z-index:5}
+#card.hide{opacity:0;pointer-events:none}
+.env{max-width:420px;width:100%;text-align:center;padding:36px 28px 28px;border-radius:24px;border:1px solid var(--line);background:rgba(18,16,22,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.env small{color:var(--mute);font-size:14px}
+.env h2{font:italic 400 clamp(48px,13vw,68px)/1 "Instrument Serif",Georgia,serif;margin:6px 0 20px;color:#f8d3de}
+.env p{font-size:17px;margin:0 0 8px;text-wrap:balance}
+.env .sig{font:italic 24px/1.2 "Instrument Serif",Georgia,serif;color:#f8d3de;margin:18px 0 26px}
+.open{min-height:48px;padding:0 28px;border-radius:999px;border:0;background:#f3eee8;color:#111;font-weight:600;cursor:pointer}
+</style>
+<div id="card" role="dialog" aria-label="Brief für Besa"><div class="env">
+  <small>Ein kleiner Gruss für</small>
+  <h2>Besa</h2>
+  <p>Ein Strauss, der nie verwelkt.</p>
+  <p>Weil du mein Leben jeden Tag ein bisschen schöner machst.</p>
+  <div class="sig">– Charlie</div>
+  <button class="open" id="open">Blumen öffnen</button>
+</div></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
 const FLOWERS=[
- ['lilie','Lilie'],['rose','Rose'],['spinnenlilie','Spinnenlilie'],['sonnenblume','Sonnenblume'],
+ ['herz','Herz'],['lilie','Lilie'],['rose','Rose'],['spinnenlilie','Spinnenlilie'],['sonnenblume','Sonnenblume'],
  ['lavendel','Lavendel'],['hortensie','Hortensie'],['strauss','Gemischter Strauss']];
 const tabs=document.getElementById('tabs'), nowEl=document.getElementById('now'), countEl=document.getElementById('count');
 tabs.innerHTML=FLOWERS.map(([id,n])=>`<button data-id="${id}">${n}</button>`).join('');
@@ -221,6 +241,29 @@ function hydrangea(){
   for(let i=0;i<fill;i++){const u=R()*2-1,a=R()*2*PI,r=Math.sqrt(1-u*u),k=RB*.85;if(u<-.35)continue;pt(r*Math.cos(a)*k,u*k,r*Math.sin(a)*k,hsl(.66,.35,.18),.02)}
 }
 
+function heart(){
+  D*=.6;
+  const N=470;let made=0,g=0;
+  while(made<N&&g++<N*30){
+    const x=(R()*2-1)*1.25,y=R()*2.35-1.05,a=x*x+y*y-1,f=a*a*a-x*x*y*y*y;
+    if(f>0)continue;
+    const side=R()<.5?-1:1,z=side*.5*Math.pow(-f,.3),tone=R();
+    const hue=tone<.45?.985:tone<.8?.95:tone<.92?.92:.1,sat=hue===.1?.25:.75,lum=hue===.1?.86:.4+R()*.25;
+    within([x*1.3,y*1.3,z*1.3],[x*.5,y*.35,side],R()*6,.85+R()*.4,()=>{
+      for(let k=0;k<5;k++)petal({yaw:k*2*PI/5,pitch:.18,L:.13,W:.09,bend:-.08,cup:.1,n:60,fl:.02,fuzz:.15,size:.013,
+        wf:u=>Math.sin(PI*u)**.5,col:u=>hsl(hue+(R()-.5)*.02,sat,lum+.12*u+(R()-.5)*.08)});
+      for(let k=0;k<5;k++)pt((R()-.5)*.025,.012,(R()-.5)*.025,hsl(.13,.9,.6),.014);
+    });
+    made++;
+  }
+  const fill=Math.round(2500*D);let m=0;g=0;
+  while(m<fill&&g++<fill*10){
+    const x=(R()*2-1)*1.25,y=R()*2.35-1.05,a=x*x+y*y-1,f=a*a*a-x*x*y*y*y;if(f>0)continue;
+    const z=(R()*2-1)*.42*Math.pow(-f,.3);pt(x*1.3,y*1.3,z*1.3,hsl(.97,.5,.14),.02);m++;
+  }
+  D/=.6;
+}
+
 /* ---------- scenes ---------- */
 function single(fn,s){
   D*=.62;
@@ -262,7 +305,7 @@ function bouquet(){
   }
   D/=.7;
 }
-const SCENES={lilie:()=>single(lily,1),rose:()=>single(()=>rose(RED),1.35),spinnenlilie:()=>single(spiderLily,1.05),
+const SCENES={herz:heart,lilie:()=>single(lily,1),rose:()=>single(()=>rose(RED),1.35),spinnenlilie:()=>single(spiderLily,1.05),
   sonnenblume:()=>single(sunflower,1.15),lavendel:lavender,hortensie:()=>single(hydrangea,1.2),strauss:bouquet};
 
 function generate(id){
@@ -322,7 +365,7 @@ function build(id){
   group.add(pts,lines);
   const vf=camera.fov*PI/360,hf=Math.atan(Math.tan(vf)*camera.aspect);
   fit=radius/Math.sin(Math.min(vf,hf))*.92;dist=fit;
-  t0=reduce?-1e6:performance.now();
+  t0=!opened?Infinity:reduce?-1e6:performance.now();
   countEl.textContent=`${n.toLocaleString('de-CH')} Punkte · ${(L.length/6).toLocaleString('de-CH')} Linien`;
 }
 
@@ -352,14 +395,14 @@ spinBtn.onclick=()=>{auto=!auto;setSpin()};setSpin();
 let D0=innerWidth<600?.55:.9;
 try{const s=parseFloat(localStorage.getItem('bpl-dens'));if(s>=.3&&s<=1.6)D0=s}catch(e){}
 dens.value=D0;D=D0;
-let cur='strauss';
+let cur='herz',opened=false;
 dens.onchange=()=>{D=parseFloat(dens.value);try{localStorage.setItem('bpl-dens',D)}catch(e){}build(cur)};
 document.getElementById('regrow').onclick=()=>{seed=(Math.random()*1e6)|0;build(cur)};
 
 function show(id,push){
-  if(!SCENES[id])id='strauss';cur=id;
+  if(!SCENES[id])id='herz';cur=id;
   const name=FLOWERS.find(f=>f[0]===id)[1];
-  nowEl.innerHTML=`<b>${name}</b> · Point-Lines`;
+  nowEl.innerHTML=`<b>${name}</b> · für Besa`;
   for(const b of tabs.children){const on=b.dataset.id===id;b.setAttribute('aria-current',on);if(on)b.scrollIntoView({inline:'center',block:'nearest',behavior:reduce?'auto':'smooth'})}
   if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
   build(id);
@@ -371,7 +414,11 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
   if(e.key==='ArrowRight')show(FLOWERS[(i+1)%FLOWERS.length][0],true);
   if(e.key==='ArrowLeft')show(FLOWERS[(i+FLOWERS.length-1)%FLOWERS.length][0],true)});
 
-show(location.hash.slice(1)||'strauss');
+const card=document.getElementById('card');
+document.getElementById('open').onclick=()=>{card.classList.add('hide');if(!opened){opened=true;t0=reduce?-1e6:performance.now()}};
+document.getElementById('letter').onclick=()=>card.classList.remove('hide');
+show(location.hash.slice(1)||'herz');
+document.getElementById('open').focus();
 
 let last=performance.now();
 function frame(now){
